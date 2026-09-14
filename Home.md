@@ -71,15 +71,23 @@
 <Game Directory>/
 ├── BepInEx/
 │   ├── config/
-│   │   └── faospark.pkcore.cfg         <-- Primary configuration
+│   │   └── faospark.pkcore.cfg         <-- Primary BepInEx configuration
 │   └── plugins/
 │       └── PKCore/
 │           └── PKCore.dll              <-- Core engine plugin
 └── PKCore/
     ├── Cache/
     │   └── texture_manifest.xml        <-- Auto-generated texture index
-    ├── Config/
-    │   └── S2WarAbilities.json         <-- War battle custom data
+    ├── Config/                         <-- Data-driven JSON configuration
+    │   ├── S2WarAbilities.json         <-- War battle custom stats & abilities (S2)
+    │   ├── PortraitMappings.json       <-- Character name to portrait image map
+    │   ├── PortraitVariants.json       <-- Expression & emotion variant definitions
+    │   ├── DialogOverrides.json        <-- Specific dialogue line portrait overrides
+    │   ├── S1SpeakerOverrides.json     <-- Suikoden 1 speaker ID overrides
+    │   └── S2SpeakerOverrides.json     <-- Suikoden 2 speaker ID overrides
+    ├── Debug/                          <-- Runtime database dumps
+    │   ├── TextDB_GSD1.json            <-- Suikoden 1 dialogue database dump
+    │   └── TextDB_GSD2.json            <-- Suikoden 2 dialogue database dump
     ├── Textures/                       <-- Base texture overrides
     │   ├── GSD1/                       <-- Suikoden 1 specific
     │   ├── GSD2/                       <-- Suikoden 2 specific
@@ -89,6 +97,22 @@
         ├── ModA_Textures/
         └── ModB_SoundPack/
 ```
+
+---
+
+## 📄 Data-Driven JSON Files
+
+PKCore uses several JSON files located in `PKCore/Config/` for deep data-driven customization. Mod packages in `PKCore/00-Mods/<ModName>/` can also supply their own versions to seamlessly merge overrides:
+
+| JSON File | Default Location | Description |
+| :--- | :--- | :--- |
+| **`S2WarAbilities.json`** | `PKCore/Config/` | Custom unit stats (ATK, DEF, MOV, HP), subunit leader bonuses, and tactical abilities for Suikoden II war battles. |
+| **`PortraitMappings.json`** | `PKCore/Config/` | Links speaker and character names directly to high-resolution portrait texture filenames. |
+| **`PortraitVariants.json`** | `PKCore/Config/` | Configures emotional expression mapping rules (e.g., `smile`, `angry`, `sad`, `shock`, `hurt`, `close`). |
+| **`DialogOverrides.json`** | `PKCore/Config/` | Granular per-line dialogue overrides mapping specific dialogue IDs to custom portraits. |
+| **`S1SpeakerOverrides.json`** | `PKCore/Config/` | Maps Suikoden 1 internal speaker IDs to character names and portrait keys. |
+| **`S2SpeakerOverrides.json`** | `PKCore/Config/` | Maps Suikoden 2 internal speaker IDs to character names and portrait keys. |
+| **`TextDB_GSD1.json` / `TextDB_GSD2.json`** | `PKCore/Debug/` | Cumulative dialogue and speaker dumps created at runtime when exploring scenes. Useful for finding dialogue IDs and text references. |
 
 ---
 
