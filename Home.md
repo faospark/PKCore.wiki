@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
 [![Nexus Mods](https://img.shields.io/badge/Download-Nexus_Mods-DA6A00.svg)](https://www.nexusmods.com/suikoden1and2hdremaster/mods/6)
 
-> **PKCore (Project Kyaro Core)** is the next-generation core engine and modding framework for **Suikoden I & II HD Remaster**. It provides zero-compromise runtime texture injection, high-performance DDS decoding, CriWare sound replacement, custom NPC portrait framework, Suikoden II war battle rebalancing, UI scaling enhancements, and extensive graphical customization.
+> **PKCore (Project Kyaro Core)** is the next-generation core engine and modding framework for **Suikoden I & II HD Remaster**. It provides zero-compromise runtime texture injection, high-performance DDS decoding, CriWare sound swapping (ACB/AWB file redirection), custom NPC portrait framework, Suikoden II war battle rebalancing, UI scaling enhancements, and extensive graphical customization.
 
 ---
 
@@ -17,9 +17,9 @@
 | :--- | :--- | :--- |
 | • Requirements<br>• Installation<br>• Migration Guide | • Settings Reference<br>• Visual & UI Toggles<br>• Controller Presets | • Formats (PNG, DDS BC7)<br>• Priority System<br>• Manifest Caching |
 
-| 🎭 [NPC Portraits](#-npc-portraits-framework) | 🔊 [Sound Modding](#-sound-modding) | ⚔️ [War Battle Modding](#%EF%B8%8F-war-battle-modding-s2) |
+| 🎭 [NPC Portraits](#-npc-portraits-framework) | 🔊 [Sound Swapping](#-sound-swapping) | ⚔️ [War Battle Modding](#%EF%B8%8F-war-battle-modding-s2) |
 | :--- | :--- | :--- |
-| • Speaker ID Mapping<br>• Expression Variants<br>• S1 & S2 Integration | • ACB / AWB Audio Banks<br>• Music & SFX Overrides<br>• Launcher BGM | • JSON Ability Overrides<br>• Unit Stats & Attributes<br>• Commander Traits |
+| • Speaker ID Mapping<br>• Expression Variants<br>• S1 & S2 Integration | • ACB / AWB Audio Banks<br>• Music & SFX Swapping<br>• Launcher BGM | • JSON Ability Overrides<br>• Unit Stats & Attributes<br>• Commander Traits |
 
 </div>
 
@@ -36,7 +36,7 @@
          ▼                         ▼                            ▼                         ▼
 ┌──────────────────┐     ┌──────────────────┐         ┌──────────────────┐      ┌──────────────────┐
 │  High-Perf DDS   │     │  00-Mods Layer   │         │  NPC Portraits   │      │ War Battle Mod   │
-│  & Texture Engine│     │ Overrides & Sound│         │ Expression Engine│      │ JSON Data Driven │
+│  & Texture Engine│     │ Overrides & Audio│         │ Expression Engine│      │ JSON Data Driven │
 │ (BC1 / BC3 / BC7)│     │ (Top-Priority)   │         │ (S1 & S2 Support)│      │ (S2 Rebalancing) │
 └──────────────────┘     └──────────────────┘         └──────────────────┘      └──────────────────┘
 ```
@@ -46,6 +46,7 @@
 * **🎯 00-Mods Non-Destructive Mod Packages**: Drop complete standalone mods into isolated folders without touching core files.
 * **🖼️ Dynamic NPC Portrait Framework**: Inject high-res dialogue portraits for any character or NPC with multi-language and emotion variant support.
 * **🛡️ Data-Driven War Battles**: Deep rebalancing of Suikoden II Tactical War Battles via intuitive `S2WarAbilities.json`.
+* **🔊 CriWare Sound Swapping**: Drop-in `.acb`/`.awb` sound and music redirection without modifying game archives.
 * **🎮 UI & Immersion Customization**: Customizable Save Point Crystal colors, UI scaling, classic PSX save windows, and controller button prompt overrides.
 
 ---
@@ -138,7 +139,7 @@ Explore in-depth documentation pages for every system:
 | 🖼️ [**Custom Textures Guide**](custom_textures_guide) | Dumping textures, DDS BC7 compression, naming syntax, and hash bypasses. |
 | 🎭 [**NPC Portrait Walkthrough**](walkthrough_npc_portraits) | Adding portraits to faceless NPCs, variant expressions, and speaker IDs. |
 | ⚔️ [**War Battle Modding Guide**](war_battle_modding) | Customizing Suikoden II tactical units, leader bonuses, and special skills. |
-| 🔊 [**Sound Modding Guide**](sound_modding_guide) | CriWare ACB/AWB replacement and custom BGM/SFX integration. |
+| 🔊 [**Sound Swapping Guide**](sound_modding_guide) | CriWare ACB/AWB audio swapping and custom BGM/SFX redirection. |
 | ⚡ [**Caching & Performance**](caching_mechanism) | Deep dive into the XML manifest cache, scene unloader, and smart memory. |
 | 📝 [**Placeholder Text System**](place_holder_text) | Dynamic replacement of protagonist and castle names in dialogue. |
 | ⚙️ [**Configuration Reference**](configuration_guide) | Full variable list and default value reference table. |

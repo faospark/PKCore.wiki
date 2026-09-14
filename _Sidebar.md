@@ -13,7 +13,7 @@
 * [🖼️ **Custom Textures Guide**](custom_textures_guide)
 * [🎭 **NPC Portraits System**](walkthrough_npc_portraits)
 * [⚔️ **War Battle Modding (S2)**](war_battle_modding)
-* [🔊 **Sound & Audio Modding**](sound_modding_guide)
+* [🔊 **Sound Swapping (CriWare)**](sound_modding_guide)
 * [📝 **Placeholder Text**](place_holder_text)
 
 ---
