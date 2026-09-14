@@ -74,11 +74,12 @@
 │   │   └── faospark.pkcore.cfg         <-- Primary configuration
 │   └── plugins/
 │       └── PKCore/
-│           ├── PKCore.dll              <-- Core engine plugin
-│           └── S2WarAbilities.json     <-- War battle custom data
+│           └── PKCore.dll              <-- Core engine plugin
 └── PKCore/
     ├── Cache/
     │   └── texture_manifest.xml        <-- Auto-generated texture index
+    ├── Config/
+    │   └── S2WarAbilities.json         <-- War battle custom data
     ├── Textures/                       <-- Base texture overrides
     │   ├── GSD1/                       <-- Suikoden 1 specific
     │   ├── GSD2/                       <-- Suikoden 2 specific
