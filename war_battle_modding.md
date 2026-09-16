@@ -4,7 +4,7 @@
 
 PKCore's War Battle system allows you to customize character stats, abilities, and special powers in **Suikoden 2 war battles**. This JSON-based modding system gives you complete control over how characters perform in strategic army battles.
 
-> **Note**: This feature is **Suikoden 2 only** (GSD2). Suikoden 1 does not have war battles.
+> **Note**: This feature is **Suikoden 2 only** (GSD2). Suikoden 1 uses a different army battle system not governed by this JSON mod.
 
 ---
 
@@ -15,7 +15,7 @@ PKCore's War Battle system allows you to customize character stats, abilities, a
 Edit `BepInEx/config/faospark.pkcore.cfg`:
 
 ```ini
-[War Battle]
+[05 Game : Suikoden 2]
 # Enable custom war battle abilities (default: true)
 EnableWarAbilityMod = true
 ```

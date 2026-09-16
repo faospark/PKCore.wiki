@@ -2,9 +2,9 @@
 
 ## Overview
 
-The NPC Portrait System allows custom portrait injection for NPCs that don't have portraits in the base game. It features a flexible directory search system, character name mapping, expression variants, and automatic game-specific detection.
+The NPC Portrait System allows custom portrait injection for NPCs that don't have portraits in the base game, as well as expression switching for existing characters. It features a flexible directory search system, character name mapping, expression variants, DDS (BC1/BC3/BC7) texture acceleration, and automatic game-specific detection.
 
-**Note:** Full support for both **Suikoden I** and **Suikoden II**.
+**Note:** Full support is active for both **Suikoden I** and **Suikoden II**.
 
 ---
 
@@ -13,16 +13,19 @@ The NPC Portrait System allows custom portrait injection for NPCs that don't hav
 ### Core Components
 
 **1. PortraitVariants.cs** - Portrait discovery and variant management
-- Recursively searches ALL folders under `PKCore/Textures/`
+- Recursively searches ALL folders under `PKCore/Textures/` and `PKCore/00-Mods/`
+- Searches both `Portraits/` and `NPCPortraits/` subdirectories
 - Handles character name → portrait filename mappings
 - Manages expression variants (angry, sad, happy, etc.)
+- Supports both `.png` and high-performance pre-compressed `.dds` formats (BC1/BC3/BC7)
 - Provides unified API for portrait path resolution
 
 **2. PortraitSystemPatch.cs** - Portrait injection and rendering
-- Patches dialogue/message window system
-- Loads textures and creates sprites on-demand
+- Patches dialogue and message window systems for Suikoden I and Suikoden II
+- Loads textures via `AssetLoader` with DDS BC7/BC3/BC1 support
+- Creates sprites on-demand with clean aspect ratios
 - Handles dialog text replacement and speaker name injection
-- Integrates with PortraitVariants for all file discovery
+- Preserves native in-game portraits for Event Viewer and cutscenes: missing custom emotion variants gracefully fall back to original dialogue portraits rather than forcing question mark (`fp_219`) placeholders
 
 ---
 
@@ -30,50 +33,41 @@ The NPC Portrait System allows custom portrait injection for NPCs that don't hav
 
 ### How It Works
 
-The system searches **recursively** through all folders under `PKCore/Textures/` with the following priority:
+The system searches **recursively** through folders with the following priority:
 
 **Priority Order:**
-1. **GSD1 folders** (highest priority) - All folders under `GSD1/` and subdirectories
-2. **GSD2 folders** (medium priority) - All folders under `GSD2/` and subdirectories
-3. **Root folders** (lowest priority) - All folders directly under `Textures/` and subdirectories
-
-> **Important:** This priority is determined by insertion order — the system iterates directories in the order above and returns the **first file match found**. There is no runtime game filtering here. Unlike the main texture system (`CustomTexturePatch`), the portrait system does **not** block GSD1 portraits from loading in Suikoden 2 or vice versa. Game-specific isolation is **by convention**: keep S1 portraits in `GSD1/` and S2 portraits in `GSD2/`. If the same filename exists in both, the GSD1 version will always win regardless of which game is active.
+1. **00-Mods Packages** (highest priority) - `PKCore/00-Mods/<ModName>/Textures/`
+2. **GSD1 folders** (medium-high priority) - All folders under `Textures/GSD1/` (Suikoden 1)
+3. **GSD2 folders** (medium priority) - All folders under `Textures/GSD2/` (Suikoden 2)
+4. **Root folders** (lowest priority) - All folders directly under `Textures/`
 
 ### Example Layouts
 
-**Simple Layout:**
+**Recommended Directory Layout:**
 ```
 PKCore/Textures/
-├── GSD1/NPCPortraits/          ← Suikoden I portraits
-│   ├── tir_portrait.png
-│   └── gremio_portrait.png
-├── GSD2/NPCPortraits/          ← Suikoden II portraits
-│   ├── fp_140.png              ← Luca Blight base portrait
-│   ├── fp_140_laugh1.png       ← Luca laughing
-│   ├── fp_140_shout.png        ← Luca shouting
-│   └── fp_140_blood.png        ← Luca bloodied
-└── NPCPortraits/               ← Shared/fallback portraits
-    └── fp_219.png              ← Generic "?" portrait
-```
-
-**Flexible Layout (all valid):**
-```
-PKCore/Textures/
+├── GSD1/
+│   └── NPCPortraits/          ← Suikoden I portraits (PNG / DDS)
+│       ├── Grady.dds
+│       ├── Iga.png
+│       ├── Rosh.dds
+│       └── Durin.png
 ├── GSD2/
-│   ├── Portraits/          ← Works! System searches recursively
-│   ├── Characters/         ← Works!
-│   └── Custom/Faces/       ← Works! Any folder name/depth
-├── GSD2/CustomStuff/       ← Works!
-└── SharedAssets/           ← Works! (lowest priority)
+│   └── NPCPortraits/          ← Suikoden II portraits (PNG / DDS)
+│       ├── fp_140.dds         ← Luca Blight base portrait (DDS BC7)
+│       ├── fp_140_laugh1.dds  ← Luca laughing
+│       ├── fp_140_shout.dds   ← Luca shouting
+│       ├── fp_140_blood.dds   ← Luca bloodied
+│       └── Bonaparte.png
+└── NPCPortraits/              ← Shared/fallback portraits
+    └── fp_219.png             ← Generic "?" fallback
 ```
-
-**Note:** GSD1 folders are fully searched. Both S1 and S2 portrait support are fully active.
 
 **Key Points:**
-- ✅ Use ANY folder names - no specific naming required
-- ✅ Nest folders as deep as you want
-- ✅ Place portraits anywhere under `Textures/GSD2/` (S2) or `Textures/GSD1/` (S1)
-- ⚠️ Game-specific isolation is **by convention** — always use the correct GSD1/GSD2 folder to avoid portraits bleeding across games
+- ✅ Supports both `.dds` (BC1, BC3, BC7) and `.png` formats
+- ✅ If both `.dds` and `.png` exist for the same name, **DDS takes priority**
+- ✅ Nest folders as deep as you want (e.g. `Textures/GSD2/Portraits/Villagers/`)
+- ✅ Game-specific isolation is managed via `GSD1/` and `GSD2/` directories
 
 ---
 
@@ -81,25 +75,25 @@ PKCore/Textures/
 
 ### Purpose
 Map character names to portrait filenames, enabling:
-- Use of game asset IDs (e.g., `fp_053` for Luc)
+- Use of game asset IDs (e.g., `fp_053` for Luc, `fp_140` for Luca)
 - Consistent naming across different character references
 - Support for characters with multiple names/aliases
 
 ### Configuration: `PKCore/Config/PortraitMappings.json`
 
-**Real example from active config:**
+**Example:**
 ```json
 {
-  "Luca": "fp_140"
+  "Luca": "fp_140",
+  "Grady": "fp_grady",
+  "Durin": "fp_durin"
 }
 ```
 
 ### How It Works
 
-**Without mapping:** `"Bonaparte"` → searches for `bonaparte.png`
-**With mapping:** `"Luca"` → maps to `fp_140` → searches for `fp_140.png`
-
-**Fallback:** If no mapping exists, uses the character name itself as the filename (backwards compatible).
+- **Without mapping:** `"Bonaparte"` → searches for `bonaparte.dds` / `bonaparte.png`
+- **With mapping:** `"Luca"` → maps to `fp_140` → searches for `fp_140.dds` / `fp_140.png`
 
 ---
 
@@ -107,37 +101,34 @@ Map character names to portrait filenames, enabling:
 
 ### Purpose
 Support multiple emotional expressions for the same character:
-- `viktor_angry.png`, `viktor_sad.png`, `viktor_happy.png`
+- `fp_140_angry.dds`, `fp_140_laugh1.dds`, `fp_140_blood.dds`
 - Switch portraits dynamically based on dialogue context
 
 ### Configuration: `PKCore/Config/PortraitVariants.json`
 
-**Real example from active config (Luca Blight expressions):**
+**Example (Luca Blight expressions):**
 ```json
 {
   "fp_140": {
-    "neutral": "fp_140_neutral.png",
-    "laugh1": "fp_140_laugh1.png",
-    "laugh2": "fp_140_laugh2.png",
-    "troll": "fp_140_troll.png",
-    "shout": "fp_140_shout.png",
-    "blood": "fp_140_blood.png",
-    "bloodfinal": "fp_140_bloodfinal.png",
-    "mad": "fp_140_mad.png",
-    "sneaky": "fp_140_sneaky.png",
-    "disgust1": "fp_140_disgust1.png"
-  },
-  "fp_001": {
-    "highland": "fp_001_highland.png"
+    "neutral": "fp_140_neutral.dds",
+    "laugh1": "fp_140_laugh1.dds",
+    "laugh2": "fp_140_laugh2.dds",
+    "troll": "fp_140_troll.dds",
+    "shout": "fp_140_shout.dds",
+    "blood": "fp_140_blood.dds",
+    "bloodfinal": "fp_140_bloodfinal.dds",
+    "mad": "fp_140_mad.dds",
+    "sneaky": "fp_140_sneaky.dds",
+    "disgust1": "fp_140_disgust1.dds"
   }
 }
 ```
 
-### Usage in SpeakerOverrides
+### Usage in Speaker Overrides
 
 Use pipe syntax `|` to specify expressions:
 
-**SpeakerOverrides.json (real examples):**
+**S2SpeakerOverrides.json / S1SpeakerOverrides.json:**
 ```json
 {
   "message:1002160039": "Luca|laugh1",
@@ -150,232 +141,69 @@ Use pipe syntax `|` to specify expressions:
 }
 ```
 
-**Result:**
-- `"Luca|laugh1"` → loads `fp_140_laugh1.png` (via mapping + variant)
-- `"Luca|shout"` → loads `fp_140_shout.png` (via mapping + variant)
-- `"Bonaparte"` → loads `bonaparte.png` (direct name)
-
 ---
 
 ## Search Flow & Fallbacks
 
 ### Complete Resolution Process
 
-**Example:** Loading portrait for `"Luca|blood"`
+**Example: Loading portrait for `"Luca|blood"`**
 
-1. **Parse expression:** `"Luca|blood"` → character=`"Luca"`, expression=`"blood"`
-2. **Map name:** `"Luca"` → `"fp_140"` (via PortraitMappings.json)
-3. **Try variant:** `"fp_140"` + `"blood"` → `"fp_140_blood.png"` (via PortraitVariants.json)
+1. **Parse expression:** `"Luca|blood"` → character = `"Luca"`, expression = `"blood"`
+2. **Map name:** `"Luca"` → `"fp_140"` (via `PortraitMappings.json`)
+3. **Try variant:** `"fp_140"` + `"blood"` → `"fp_140_blood.dds"` / `fp_140_blood.png` (via `PortraitVariants.json`)
 4. **Search directories (priority order):**
-   - GSD1 folders (recursively) ← **Highest priority**
-   - GSD2 folders (recursively) ← **Primary for S2**
-   - Root folders (recursively)
-5. **If variant not found:** Fall back to default `fp_140.png`
-6. **If default not found:** Fall back to `fp_219.png` (question mark)
-7. **If all fail:** Log warning and return null
+   - 00-Mods packages
+   - GSD1 folders (for S1)
+   - GSD2 folders (for S2)
+   - Root `Textures/` folders
+5. **If variant not found:** Fall back to default `fp_140.dds` / `fp_140.png`
+6. **If default not found:** Fall back to native game portrait (preserves cutscene and Event Viewer expressions)
+7. **If no native portrait:** Fall back to `fp_219.png` (question mark)
 
 ---
 
 ## Integration with Dialog System
 
-The portrait system integrates with two JSON configuration files for dialog control:
-
-### SpeakerOverrides.json
-Maps dialog IDs to speaker names (with optional expressions):
-
-**Real examples:**
+### Speaker Overrides
+Configured in `PKCore/Config/S1SpeakerOverrides.json` (Suikoden 1) and `PKCore/Config/S2SpeakerOverrides.json` (Suikoden 2):
 ```json
 {
   "message:1002160039": "Luca|laugh1",
   "message:1004090030": "Luca|blood",
   "message:1003300033": "Nash",
-  "message:1002070055": "Bonaparte",
-  "message:1009150074": "Baby Dragon"
+  "message:1002070055": "Bonaparte"
 }
 ```
 
-**Format:**
-- `"message:1234567890"` - Dialog message ID (find with LogTextIDs enabled in config)
-- Use pipe `|` for expressions: `"CharacterName|expression"`
-- Can also match by original text (text-based matching)
-
-### DialogOverrides.json
-Replaces dialog text:
-
-**Real example:**
+### Dialog Text Overrides
+Configured in `PKCore/Config/DialogOverrides.json`:
 ```json
 {
-  "_comment": "Dialog text replacement by ID. Enable LogTextIDs to find IDs.",
+  "_comment": "Dialog text replacement by ID. Enable LogTextIDs in config to discover IDs.",
   "add_message:1120": "©2026 Konami Digital Entertainment",
   "message:1002070055": "Piip!",
   "message:1002070058": "GWHAAACK!!!!"
 }
 ```
 
-**Bonaparte's duck sounds are replaced via these overrides!**
+---
+
+## Save Slot Party Member Portraits
+
+PKCore also extends portrait rendering to the **Save / Load screen** (`ShowSaveSlotPartyPortraits = true`):
+- Displays high-resolution mini portraits next to character levels (`Txt_Lv`) in save/load slots.
+- Fully integrated for both Suikoden I (`UISaveLoad1`) and Suikoden II (`UISaveLoad2`).
+- Automatically resolves character IDs and Face IDs with 0ms in-memory cache lookups.
 
 ---
 
-## Initialization & Auto-Reload
+## Diagnostics & Troubleshooting
 
-### On Game Launch
-1. `PortraitVariants.Initialize()` - Discovers all portrait directories
-2. `PortraitSystemPatch.Initialize()` - Creates default folders, preloads portraits
-3. Loads JSON configs (PortraitMappings, PortraitVariants, SpeakerOverrides, DialogOverrides)
-
-### On Game Switch
-- `GameDetection.OnGameChanged` event triggers
-- Portraits automatically reload with new priority
-- Game-specific folders take precedence
-- **Note:** Both S1 and S2 fully supported
-
----
-
-## Example Scenarios
-
-### Scenario 1: Simple NPC Portrait (No Mapping)
-**Setup:**
-```
-Textures/GSD2/NPCPortraits/bonaparte.png
-```
-**Config:** None required (uses filename as character name)
-
-**SpeakerOverrides.json:**
-```json
-{
-  "message:1002070055": "Bonaparte"
-}
-```
-
-**Result:** Bonaparte portrait appears when message 1002070055 displays
-
----
-
-### Scenario 2: NPC with Multiple Expressions (Real Config)
-**Setup:**
-```
-Textures/GSD2/NPCPortraits/fp_140.png
-Textures/GSD2/NPCPortraits/fp_140_laugh1.png
-Textures/GSD2/NPCPortraits/fp_140_shout.png
-Textures/GSD2/NPCPortraits/fp_140_blood.png
-Textures/GSD2/NPCPortraits/fp_140_bloodfinal.png
-```
-
-**PortraitMappings.json:**
-```json
-{
-  "Luca": "fp_140"
-}
-```
-
-**PortraitVariants.json:**
-```json
-{
-  "fp_140": {
-    "laugh1": "fp_140_laugh1.png",
-    "shout": "fp_140_shout.png",
-    "blood": "fp_140_blood.png",
-    "bloodfinal": "fp_140_bloodfinal.png"
-  }
-}
-```
-
-**SpeakerOverrides.json:**
-```json
-{
-  "message:1002160039": "Luca|laugh1",
-  "message:1002160048": "Luca|shout",
-  "message:1004090030": "Luca|blood",
-  "message:1004090048": "Luca|bloodfinal"
-}
-```
-
-**Result:**
-- Message 1002160039 shows Luca laughing
-- Message 1002160048 shows Luca shouting  
-- Message 1004090030 shows Luca bloodied
-- Message 1004090048 shows Luca in final bloodied state
-
-**This is the actual setup for Luca Blight in Suikoden II!**
-
----
-
-### Scenario 3: Finding Dialog IDs
-
-**Enable logging in BepInEx config:**
-```
-[zz - Diagnostics]
-LogTextIDs = true
-```
-
-**In-game console output:**
-```
-[DialogBoxScalePatch] message:1002160039 - Speaker: Luca - Text: "Hahaha!"
-```
-
-**Use this ID in SpeakerOverrides.json to assign portrait!**
-
----
-
-## Development Notes
-
-### Key Methods
-
-**PortraitVariants.GetPortraitPath(characterName, expression)**
-- Main entry point for portrait resolution
-- Returns full file path or null
-- Handles all mapping, variants, and fallbacks
-
-**PortraitSystemPatch.LoadPortraitTexture(characterName, expression)**
-- Loads PNG file as Texture2D
-- Calls PortraitVariants.GetPortraitPath() internally
-- Creates sprite with proper settings
-
-### Performance
-- Portraits preloaded on initialization
-- Directory scan happens once at startup
-- Sprite creation is lazy (on-demand)
-- Base sprite (fp_129) cached permanently
-
-### Logging
-Enable detailed logs in mod config:
-```
-[PotraitSystem] Found: GSD2/NPCPortraits/fp_140_blood.png
-[PortraitVariants] Using variant: Luca (blood) -> fp_140_blood.png
-[PortraitVariants] Using default: Bonaparte -> bonaparte.png
-[DialogBoxScalePatch] message:1002160039 - Speaker: Luca|laugh1 - Text: "Hahaha!"
-```
-
----
-
-## Migration from Old System
-
-The old system required specific folder names. The new system is fully flexible:
-
-**Old (rigid):**
-```
-Textures/NPCPortraits/GSD2/fp_140.png  ❌ No longer required
-```
-
-**New (flexible):**
-```
-Textures/GSD2/[AnyFolder]/fp_140.png  ✅ Works anywhere under GSD2/
-```
-
-Existing portraits will continue working - just move them to the recommended structure for clarity.
-
----
-
-## Current Implementation Status
-
-✅ **Suikoden I** - Fully implemented and active
-- Portrait injection working
-- Expression variants supported
-- Dialog and speaker overrides functional
-
-✅ **Suikoden II** - Fully implemented and active
-- Portrait injection working
-- Expression variants supported (see Luca Blight example)
-- Dialog and speaker overrides functional
-- Example configs available in game directory
-
+1. **Find Dialogue Message IDs**: Enable `LogTextIDs = true` in `BepInEx/config/faospark.pkcore.cfg`.
+2. **Dump Dialogue Database**: Enable `DumpTextDatabase = true` to generate cumulative JSON dumps in `PKCore/Debug/TextDB_GSD1.json` and `TextDB_GSD2.json`.
+3. **Check Console Output**:
+   ```
+   [PortraitSystem] Found: GSD2/NPCPortraits/fp_140_blood.dds
+   [PortraitVariants] Using variant: Luca (blood) -> fp_140_blood.dds
+   ```

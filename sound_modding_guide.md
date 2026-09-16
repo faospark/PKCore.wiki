@@ -150,10 +150,10 @@ PKCore\
             └── GAME_START_ENV.awb
 ```
 
-**PKCore config toggle (`BepInEx\config\PKCore.cfg`):**
+**PKCore config toggle (`BepInEx/config/faospark.pkcore.cfg`):**
 
 ```ini
-[Sound]
+[03 General]
 ## Replace the Launcher ambient music with the Suikoden 2 Adventure Start BGM.
 # Setting type: Boolean
 # Default value: true
